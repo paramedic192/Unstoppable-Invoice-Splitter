@@ -9,6 +9,7 @@ import os
 import subprocess
 import tempfile
 import glob
+import re
 
 
 class ScannerError(RuntimeError):
@@ -45,7 +46,7 @@ def list_twain_sources():
             "TWAIN support is not installed yet. Run setup_twain.ps1 once, then restart the app."
         )
     result = subprocess.run(
-        [exe, "--devicelist"],
+        [exe, "--devicelist", "--nopause"],
         cwd=os.path.dirname(exe),
         capture_output=True,
         text=True,
@@ -84,7 +85,7 @@ def scan_batch(dpi=300, duplex=True):
 
     args = [
         exe,
-        "--selectbyname", _canon_r40_source(),
+        "--selectbydialog",
         "--filename", seed,
         "--filetype", "bmp",
         "--autofeed",
@@ -116,7 +117,7 @@ def scan_batch(dpi=300, duplex=True):
     if result.returncode != 0:
         raise ScannerError(f"TWAIN batch scan failed: {details or 'unknown error'}")
 
-    paths = sorted(glob.glob(os.path.join(batch_dir, "*.bmp")))
+    paths = sorted(glob.glob(os.path.join(batch_dir, "*.bmp")), key=lambda p: [int(x) if x.isdigit() else x.lower() for x in re.split(r"(\d+)", os.path.basename(p))])
     if not paths:
         raise ScannerError(
             "The Canon R40 finished without returning page images. "
