@@ -60,10 +60,8 @@ def list_twain_sources():
 
 
 def _canon_r40_source():
-    # The installed Canon 64-bit data source is R40.ds. Canon exposes the
-    # product name as "R40" to TWAIN, so select it directly and avoid the
-    # source-selection dialog on every scan.
-    return "R40"
+    # Exact registered TWAIN product name verified on the R40 workstation.
+    return "Canon R40 TWAIN"
 
 
 def scan_batch(dpi=300, duplex=True):
@@ -85,7 +83,7 @@ def scan_batch(dpi=300, duplex=True):
 
     args = [
         exe,
-        "--selectbydialog",
+        "--selectbyname", _canon_r40_source(),
         "--filename", seed,
         "--filetype", "bmp",
         "--autofeed",
